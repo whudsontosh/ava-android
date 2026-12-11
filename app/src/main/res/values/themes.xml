@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.Ava" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/ava_bg</item>
+        <item name="android:statusBarColor">@color/ava_bar</item>
+        <item name="android:navigationBarColor">@color/ava_bg</item>
+        <item name="android:colorAccent">@color/ava_accent</item>
+    </style>
+    <style name="Theme.Ava.Launch" parent="android:Theme.Translucent.NoTitleBar" />
+</resources>
