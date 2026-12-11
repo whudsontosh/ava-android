@@ -74,9 +74,12 @@ jobs:
         run: |
           APK=app/build/outputs/apk/release/app-release.apk
           ls -l "$APK"
-          GOT=$(keytool -printcert -jarfile "$APK" | sed -n 's/^[[:space:]]*SHA256: //p' | head -1)
-          WANT=$(tr -d '[:space:]' < signing-fingerprint.txt)
+          # apksigner (Android SDK) reads the v2/v3 signatures that modern APKs use; keytool can't.
+          SIGNER=$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)apksigner
+          GOT=$("$SIGNER" verify --print-certs "$APK" | sed -n 's/.*certificate SHA-256 digest: //p' | head -1 | tr 'a-f' 'A-F')
+          WANT=$(tr -d '[:space:]:' < signing-fingerprint.txt)
           echo "::notice::APK signed with SHA-256 $GOT"
+          if [ -z "$GOT" ]; then echo "::error::Couldn't read the APK's signature."; exit 1; fi
           if [ -n "${AVA_KEYSTORE_FILE:-}" ] && [ "$GOT" != "$WANT" ]; then echo "::error::Signed with $GOT, expected $WANT (signing-fingerprint.txt)."; exit 1; fi
           cp "$APK" "Ava-${{ steps.v.outputs.name }}.apk"
 
