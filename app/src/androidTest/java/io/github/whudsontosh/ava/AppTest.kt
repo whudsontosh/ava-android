@@ -1,0 +1,136 @@
+package io.github.whudsontosh.ava
+
+import android.graphics.Bitmap
+import android.os.SystemClock
+import android.view.InputDevice
+import android.view.MotionEvent
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.getUnclippedBoundsInRoot
+import androidx.compose.ui.test.hasTestTag
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.compose.ui.test.onAllNodesWithTag
+import androidx.compose.ui.test.onNodeWithTag
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.unit.Density
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import okhttp3.OkHttpClient
+import okhttp3.Request
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import java.io.File
+import java.io.FileOutputStream
+import kotlin.math.sin
+
+/**
+ * The whole app against a stand-in PC on the host (ci/mock-pc.js, with a real Ava Vault behind it): pairing, every tab,
+ * then writing a note with a (simulated) S Pen and asking Ava to check it. Screenshots go to the app's files/shots.
+ */
+@OptIn(ExperimentalTestApi::class)
+@RunWith(AndroidJUnit4::class)
+class AppTest {
+    @get:Rule val rule = createAndroidComposeRule<MainActivity>()
+    private val inst = InstrumentationRegistry.getInstrumentation()
+    private val host = "http://10.0.2.2:47123"
+
+    private fun shot(name: String) {
+        SystemClock.sleep(900)
+        inst.waitForIdleSync()
+        val b: Bitmap = inst.uiAutomation.takeScreenshot() ?: return
+        val dir = File(inst.targetContext.getExternalFilesDir(null), "shots").apply { mkdirs() }
+        FileOutputStream(File(dir, "$name.png")).use { b.compress(Bitmap.CompressFormat.PNG, 100, it) }
+    }
+
+    private fun waitTag(tag: String, ms: Long = 15_000) = rule.waitUntil(ms) { rule.onAllNodesWithTag(tag).fetchSemanticsNodes().isNotEmpty() }
+    private fun waitText(t: String, ms: Long = 15_000) = rule.waitUntil(ms) { rule.onAllNodes(hasText(t, substring = true)).fetchSemanticsNodes().isNotEmpty() }
+
+    /** A stroke with the pen: points in screen pixels, pressure rising and falling. */
+    private fun pen(points: List<Pair<Float, Float>>, button: Boolean = false) {
+        val t0 = SystemClock.uptimeMillis()
+        val props = arrayOf(MotionEvent.PointerProperties().apply { id = 0; toolType = MotionEvent.TOOL_TYPE_STYLUS })
+        fun ev(action: Int, i: Int): MotionEvent {
+            val (x, y) = points[i]
+            val c = arrayOf(MotionEvent.PointerCoords().apply { this.x = x; this.y = y; pressure = 0.35f + 0.5f * sin(i / points.size.toFloat() * 3.14f); size = 0.01f })
+            return MotionEvent.obtain(t0, t0 + i * 8L, action, 1, props, c, 0, if (button) MotionEvent.BUTTON_STYLUS_PRIMARY else 0, 1f, 1f, 0, 0, InputDevice.SOURCE_STYLUS or InputDevice.SOURCE_TOUCHSCREEN, 0)
+        }
+        inst.uiAutomation.injectInputEvent(ev(MotionEvent.ACTION_DOWN, 0), true)
+        for (i in 1 until points.size - 1) inst.uiAutomation.injectInputEvent(ev(MotionEvent.ACTION_MOVE, i), true)
+        inst.uiAutomation.injectInputEvent(ev(MotionEvent.ACTION_UP, points.size - 1), true)
+    }
+
+    /** A "word" of handwriting: a wavy line from x0 to x1 at y. */
+    private fun word(x0: Float, x1: Float, y: Float, h: Float): List<Pair<Float, Float>> =
+        (0..60).map { i -> val t = i / 60f; (x0 + (x1 - x0) * t) to (y - h * 0.5f * sin(t * 18f).toFloat()) }
+
+    private fun state(): String = OkHttpClient().newCall(Request.Builder().url("$host/test/state").build()).execute().use { it.body!!.string() }
+
+    @Test fun everything() {
+        // Pair
+        waitTag("pair-link")
+        shot("01-pair")
+        rule.onNodeWithTag("pair-link").performTextInput("$host/#pair=TESTCODE")
+        rule.onNodeWithTag("pair-connect").performClick()
+        waitText("MATH 211", 20_000)
+        shot("02-home")
+
+        // Ask
+        rule.onNodeWithTag("tab-ask").performClick()
+        rule.onNodeWithTag("ask-text").performTextInput("How much did I study this week?")
+        rule.onNodeWithTag("ask-send").performClick()
+        waitText("ready for", 20_000)
+        SystemClock.sleep(1500)
+        shot("03-ask")
+
+        rule.onNodeWithTag("tab-pc").performClick(); shot("04-pc")
+        rule.onNodeWithTag("tab-files").performClick(); waitText("TestPi"); shot("05-files")
+
+        // Notes: a new note, written with the pen
+        rule.onNodeWithTag("tab-notes").performClick()
+        waitTag("new-note"); shot("06-library-empty")
+        rule.onNodeWithTag("new-note").performClick()
+        waitTag("pages")
+        SystemClock.sleep(800)
+        val b = rule.onNodeWithTag("pages").getUnclippedBoundsInRoot()
+        val d: Density = rule.density
+        val left = with(d) { b.left.toPx() }; val top = with(d) { b.top.toPx() }; val w = with(d) { (b.right - b.left).toPx() }
+        // The page: 14dp padding, then 1000 units wide (capped at 900dp).
+        val pad = with(d) { 14f * density }
+        val pw = minOf(w - 2 * pad, 900f * d.density); val px0 = left + (w - pw) / 2; val k = pw / 1000f
+        for (line in 2..6) {
+            val y = top + pad + (110 + (line - 1) * 40 + 28) * k
+            pen(word(px0 + 110 * k, px0 + 420 * k, y, 16 * k))
+            pen(word(px0 + 450 * k, px0 + (if (line % 2 == 0) 820 else 700) * k, y, 16 * k))
+        }
+        // A stray line, then erased with the pen's side button.
+        pen(word(px0 + 200 * k, px0 + 600 * k, top + pad + 700 * k, 4 * k))
+        pen(listOf(px0 + 300 * k to top + pad + 700 * k, px0 + 400 * k to top + pad + 700 * k, px0 + 500 * k to top + pad + 700 * k), button = true)
+        shot("07-written")
+
+        // Ask Ava to check it
+        rule.onNodeWithTag("ava-btn").performClick()
+        rule.onNodeWithText("✓ FIX MISTAKES").performClick()
+        waitText("2 marks", 30_000)
+        SystemClock.sleep(2500)
+        shot("08-marks")
+        val st = state()
+        println("STATE $st")
+        assertTrue("strokes reached the Pi: $st", Regex("\"strokes\":10").containsMatchIn(st))
+        assertTrue("pressure kept: $st", Regex("\"pressures\":([2-9]|\\d\\d)").containsMatchIn(st))
+        assertTrue("every stroke field sent: $st", st.contains("\"keys\":[\"t\",\"c\",\"w\",\"pts\"]"))
+        assertTrue("Ava saw a JPEG page: $st", st.contains("\"jpeg\":true"))
+
+        rule.onNodeWithTag("pane-typed").performClick(); shot("09-typed")
+        rule.onNodeWithTag("pane-quiz").performClick()
+        rule.onAllNodesWithTag("quiz-card")[0].performClick(); shot("10-quiz")
+
+        // Back to the library
+        rule.onNodeWithTag("back").performClick()
+        waitTag("note-card"); SystemClock.sleep(1200)
+        shot("11-library")
+    }
+}

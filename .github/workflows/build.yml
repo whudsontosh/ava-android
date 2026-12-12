@@ -1,16 +1,17 @@
 # Builds Ava for Android.
-#   - Every push to main: builds the APK and attaches it to the run (Actions → the run → Artifacts).
+#   - Every push: builds the APK and attaches it to the run (Actions → the run → Artifacts), and runs the whole-app
+#     test on a tablet emulator against a stand-in PC (ci/mock-pc.js) with a real Ava Vault; its screenshots go to
+#     the ci-shots branch.
 #   - A version tag (v1.2.3), or a manual run with "Publish" ticked: also publishes a GitHub Release with the APK,
 #     which is what people download and install.
 #
 # Signing: repository secrets AVA_KEYSTORE_B64 (the .jks, base64) and AVA_KEYSTORE_PASSWORD. Releases must be signed
-# with that key: Android only installs updates signed by the same key, and each Ava PC tells Chrome that this key's
-# app may show it full screen (/.well-known/assetlinks.json). The key's SHA-256 is in signing-fingerprint.txt.
+# with that key: Android only installs updates signed by the same key. The key's SHA-256 is in signing-fingerprint.txt.
 name: Build
 
 on:
   push:
-    branches: [main]
+    branches: ['**']
     tags: ['v*']
   workflow_dispatch:
     inputs:
@@ -42,7 +43,7 @@ jobs:
         id: v
         shell: bash
         run: |
-          if [ "${{ github.ref_type }}" = tag ]; then NAME="${GITHUB_REF_NAME#v}"; else NAME="1.0.${{ github.run_number }}"; fi
+          if [ "${{ github.ref_type }}" = tag ]; then NAME="${GITHUB_REF_NAME#v}"; else NAME="2.0.${{ github.run_number }}"; fi
           echo "name=$NAME" >> "$GITHUB_OUTPUT"
           echo "AVA_VERSION_NAME=$NAME" >> "$GITHUB_ENV"
           echo "AVA_VERSION_CODE=$(( 100 + ${{ github.run_number }} ))" >> "$GITHUB_ENV"
@@ -96,3 +97,69 @@ jobs:
         run: |
           TAG="v${{ steps.v.outputs.name }}"
           gh release create "$TAG" "Ava-${{ steps.v.outputs.name }}.apk" --title "Ava for Android ${{ steps.v.outputs.name }}" --notes "Install the APK on your Android phone (allow installs from your browser or Files app when asked), open it and scan the pairing code from Ava → Settings → Phone on your PC." --target "${{ github.sha }}" --latest
+
+  emulator:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.14.3'
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+
+      - name: Stand-in PC (with a real Ava Vault)
+        run: |
+          curl -fsSL https://raw.githubusercontent.com/whudsontosh/ava/main/pi/ava_vault.py -o ci/ava_vault.py
+          nohup node ci/mock-pc.js > mock.log 2>&1 &
+          for i in $(seq 1 40); do [ -f /tmp/mock-ready ] && break; sleep 0.5; done
+          cat mock.log
+
+      - name: Build the test APKs
+        run: gradle --no-daemon :app:assembleDebug :app:assembleDebugAndroidTest
+
+      - name: Enable KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+
+      - name: Test on a tablet emulator
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          profile: pixel_c
+          disable-animations: true
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
+          script: |
+            gradle --no-daemon :app:connectedDebugAndroidTest -Pandroid.injected.androidTest.leaveApksInstalledAfterRun=true || touch test-failed
+            mkdir -p shots && adb pull /sdcard/Android/data/io.github.whudsontosh.ava/files/shots shots/ || true
+            adb logcat -d -s Ava:* AndroidRuntime:E TestRunner:* System.out:I > shots/logcat.txt || true
+
+      - name: Results
+        if: always()
+        run: |
+          cp mock.log shots/ 2>/dev/null || true
+          cp -r app/build/reports/androidTests shots/report 2>/dev/null || true
+          cp -r app/build/outputs/androidTest-results shots/results 2>/dev/null || true
+          ls -R shots | head -50
+          cat mock.log | tail -40
+
+      - name: Save screenshots to the ci-shots branch
+        if: always()
+        run: |
+          cd shots
+          git init -q && git checkout -q -b ci-shots
+          git add -A && git -c user.name=ci -c user.email=ci@users.noreply.github.com commit -qm "Screenshots for ${{ github.sha }}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" ci-shots
+
+      - name: Fail if the test failed
+        run: if [ -f test-failed ]; then exit 1; fi
