@@ -151,9 +151,10 @@ class NotesRepo(ctx: Context, private val prefs: Prefs, private val pc: Pc) {
     fun onForeground() { ticker?.cancel(); ticker = io.launch { while (true) { syncNow(); delay(30_000) } } }
     fun onBackground() { ticker?.cancel(); io.launch { syncNow() } }
 
-    suspend fun syncNow() {
+    /** Syncs now. With `wait`, a sync already running is waited for (and this one runs after it) instead of skipped. */
+    suspend fun syncNow(wait: Boolean = false) {
         if (!prefs.paired && !prefs.piDirect) return
-        if (lock.isLocked) { later(3000); return }
+        if (lock.isLocked && !wait) { later(3000); return }
         lock.withLock {
             syncing.value = true
             try { syncOnce(); lastSync.value = System.currentTimeMillis(); syncError.value = "" }
@@ -262,7 +263,8 @@ class NotesRepo(ctx: Context, private val prefs: Prefs, private val pc: Pc) {
     /** Makes sure the note is on the Pi (Ava's marks attach to it there). */
     suspend fun ensureOnPi(n: Note) {
         flush(n)
-        if (n.dirty || n.urev == 0) syncNow()
+        // Twice at most: a sync already running may have started before the latest strokes.
+        for (i in 0 until 2) { val cur = get(n.id); if (cur == null || (!cur.dirty && cur.urev > 0)) break; syncNow(wait = true) }
         val fresh = get(n.id)
         if (fresh == null || fresh.dirty || fresh.urev == 0)
             throw IOException(if (piMissing.value) "Notes need your Pi: set it up in Ava → Settings → Storage." else "This note isn't on your Pi yet (the Pi can't be reached). Try again in a moment.")
