@@ -145,6 +145,8 @@ jobs:
             gradle --no-daemon :app:connectedDebugAndroidTest -Pandroid.injected.androidTest.leaveApksInstalledAfterRun=true || touch test-failed
             mkdir -p shots && adb pull /sdcard/Android/data/io.github.whudsontosh.ava/files/shots shots/ || true
             adb logcat -d -s Ava:* AndroidRuntime:E TestRunner:* System.out:I > shots/logcat.txt || true
+            adb logcat -d -b crash > shots/crash.txt || true
+            adb logcat -d -v threadtime > shots/logcat-all.txt || true
 
       - name: Results
         if: always()
