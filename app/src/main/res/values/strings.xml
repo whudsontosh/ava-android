@@ -1,15 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Ava</string>
-    <string name="setup_title">PAIR WITH YOUR PC</string>
-    <string name="setup_how">On your PC, open Ava → Settings → Phone and press PAIR A PHONE. Then scan the code it shows.</string>
-    <string name="scan">Scan pairing code</string>
-    <string name="or_paste">Or paste the pairing link:</string>
-    <string name="connect">Connect</string>
-    <string name="not_a_link">That isn\'t a pairing link. It starts with https:// and comes from Ava → Settings → Phone on your PC.</string>
-    <string name="scan_failed">Couldn\'t scan. Try again, or paste the link instead.</string>
-    <string name="current">Now paired with %1$s.</string>
-    <string name="keep_current">Keep this PC</string>
-    <string name="shortcut_repair">Pair with a different PC</string>
-    <string name="shortcut_repair_short">Change PC</string>
 </resources>
