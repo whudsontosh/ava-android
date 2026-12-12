@@ -167,6 +167,7 @@ class EditorState(n: Note) : CanvasHost {
         if (more) MorePanel(st) { close() }
         BoxWithConstraints(Modifier.weight(1f).fillMaxWidth()) {
             val wide = maxWidth >= 760.dp
+            val panelH = maxHeight * 0.48f
             val pages: @Composable (Modifier) -> Unit = { mod ->
                 AndroidView(factory = { ctx -> NotesCanvas(ctx, st).also { st.canvas = it; it.rebuild() } }, modifier = mod.testTag("pages"))
             }
@@ -175,7 +176,7 @@ class EditorState(n: Note) : CanvasHost {
                 if (ava) AvaPanel(st, Modifier.width(380.dp).fillMaxHeight()) { ava = false }
             } else Column(Modifier.fillMaxSize()) {
                 pages(Modifier.weight(1f).fillMaxWidth())
-                if (ava) AvaPanel(st, Modifier.fillMaxWidth().height(maxHeight * 0.48f)) { ava = false }
+                if (ava) AvaPanel(st, Modifier.fillMaxWidth().height(panelH)) { ava = false }
             }
         }
     }
