@@ -17,6 +17,8 @@ import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.unit.Density
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
+import androidx.test.uiautomator.By
+import androidx.test.uiautomator.UiDevice
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import org.junit.Assert.assertTrue
@@ -38,7 +40,14 @@ class AppTest {
     private val inst = InstrumentationRegistry.getInstrumentation()
     private val host = "http://10.0.2.2:47123"
 
+    /** The emulator's own apps sometimes show "isn't responding" over ours: wait them out. */
+    private fun calm() {
+        val dev = UiDevice.getInstance(inst)
+        repeat(3) { dev.findObject(By.text("Wait"))?.click() ?: dev.findObject(By.text("Close app"))?.click() ?: return; SystemClock.sleep(500) }
+    }
+
     private fun shot(name: String) {
+        calm()
         SystemClock.sleep(900)
         inst.waitForIdleSync()
         val b: Bitmap = inst.uiAutomation.takeScreenshot() ?: return
@@ -46,8 +55,8 @@ class AppTest {
         FileOutputStream(File(dir, "$name.png")).use { b.compress(Bitmap.CompressFormat.PNG, 100, it) }
     }
 
-    private fun waitTag(tag: String, ms: Long = 15_000) = rule.waitUntil(ms) { rule.onAllNodesWithTag(tag).fetchSemanticsNodes().isNotEmpty() }
-    private fun waitText(t: String, ms: Long = 15_000) = rule.waitUntil(ms) { rule.onAllNodes(hasText(t, substring = true)).fetchSemanticsNodes().isNotEmpty() }
+    private fun waitTag(tag: String, ms: Long = 15_000) = rule.waitUntil(ms) { calm(); rule.onAllNodesWithTag(tag).fetchSemanticsNodes().isNotEmpty() }
+    private fun waitText(t: String, ms: Long = 15_000) = rule.waitUntil(ms) { calm(); rule.onAllNodes(hasText(t, substring = true)).fetchSemanticsNodes().isNotEmpty() }
 
     /** A stroke with the pen: points in screen pixels, pressure rising and falling. */
     private fun pen(points: List<Pair<Float, Float>>, button: Boolean = false) {
@@ -71,6 +80,7 @@ class AppTest {
 
     @Test fun everything() {
         // Pair
+        SystemClock.sleep(3000); calm()
         waitTag("pair-link")
         shot("01-pair")
         rule.onNodeWithTag("pair-link").performTextInput("$host/#pair=TESTCODE")

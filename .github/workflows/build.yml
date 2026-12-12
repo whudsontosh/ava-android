@@ -140,6 +140,8 @@ jobs:
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot
           script: |
+            adb shell settings put global hide_error_dialogs 1 || true
+            sleep 20; adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS || true
             gradle --no-daemon :app:connectedDebugAndroidTest -Pandroid.injected.androidTest.leaveApksInstalledAfterRun=true || touch test-failed
             mkdir -p shots && adb pull /sdcard/Android/data/io.github.whudsontosh.ava/files/shots shots/ || true
             adb logcat -d -s Ava:* AndroidRuntime:E TestRunner:* System.out:I > shots/logcat.txt || true
