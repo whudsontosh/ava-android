@@ -58,7 +58,11 @@ class AppTest {
     }
 
     private fun waitTag(tag: String, ms: Long = 15_000) = rule.waitUntil(ms) { calm(); rule.onAllNodesWithTag(tag).fetchSemanticsNodes().isNotEmpty() }
-    private fun waitText(t: String, ms: Long = 15_000) = rule.waitUntil(ms) { calm(); rule.onAllNodes(hasText(t, substring = true)).fetchSemanticsNodes().isNotEmpty() }
+    /** Text in Compose, or in a native view (Ava's answers are drawn by a TextView). */
+    private fun waitText(t: String, ms: Long = 15_000) = rule.waitUntil(ms) {
+        calm()
+        rule.onAllNodes(hasText(t, substring = true)).fetchSemanticsNodes().isNotEmpty() || UiDevice.getInstance(inst).findObject(By.textContains(t)) != null
+    }
 
     /** A stroke with the pen: points in screen pixels, pressure rising and falling. */
     private fun pen(points: List<Pair<Float, Float>>, button: Boolean = false) {
