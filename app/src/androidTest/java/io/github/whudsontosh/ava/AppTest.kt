@@ -103,7 +103,7 @@ class AppTest {
         shot("03-ask")
 
         rule.onNodeWithTag("tab-pc").performClick(); shot("04-pc")
-        rule.onNodeWithTag("tab-files").performClick(); waitText("TestPi"); shot("05-files")
+        rule.onNodeWithTag("tab-files").performClick(); waitText("TESTPI"); shot("05-files")
 
         // Notes: a new note, written with the pen
         rule.onNodeWithTag("tab-notes").performClick()
