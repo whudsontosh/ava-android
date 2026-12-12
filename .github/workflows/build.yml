@@ -96,7 +96,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           TAG="v${{ steps.v.outputs.name }}"
-          gh release create "$TAG" "Ava-${{ steps.v.outputs.name }}.apk" --title "Ava for Android ${{ steps.v.outputs.name }}" --notes "Install the APK on your Android phone (allow installs from your browser or Files app when asked), open it and scan the pairing code from Ava → Settings → Phone on your PC." --target "${{ github.sha }}" --latest
+          gh release create "$TAG" "Ava-${{ steps.v.outputs.name }}.apk" --title "Ava for Android ${{ steps.v.outputs.name }}" --notes "Install the APK on your Android phone or tablet (allow installs from your browser or Files app when asked). It updates the older app in place. Open it and scan the pairing code from Ava → Settings → Phone on your PC." --target "${{ github.sha }}" --latest
 
   emulator:
     runs-on: ubuntu-latest
