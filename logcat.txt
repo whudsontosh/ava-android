@@ -1,0 +1,9 @@
+--------- beginning of main
+12-12 04:59:51.820  4812  4837 I TestRunner: run started: 1 tests
+12-12 04:59:51.821  4812  4837 I TestRunner: started: everything(io.github.whudsontosh.ava.AppTest)
+12-12 05:00:54.916  4812  4837 I System.out: STATE {"asks":[{"mode":"fix","page":1,"pages":[{"page":1,"bytes":65358,"jpeg":true}]}],"notes":[{"id":"n768v2o520s","title":"Notes Dec 12","urev":2,"arev":1,"strokes":10,"pressures":29,"marks":2,"keys":["t","c","w","pts"]}]}
+12-12 05:01:00.188  4812  5761 W Ava     : notes sync
+12-12 05:01:00.188  4812  5761 W Ava     : kotlinx.coroutines.JobCancellationException: StandaloneCoroutine was cancelled; job=StandaloneCoroutine{Cancelling}@e484918
+12-12 05:01:03.634  4812  4978 I Ava     : events: Socket closed
+12-12 05:01:04.930  4812  4837 I TestRunner: finished: everything(io.github.whudsontosh.ava.AppTest)
+12-12 05:01:05.139  4812  4837 I TestRunner: run finished: 1 tests, 0 failed, 0 ignored

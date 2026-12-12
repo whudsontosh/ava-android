@@ -1,0 +1,9 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<testsuite name="io.github.whudsontosh.ava.AppTest" tests="1" failures="0" errors="0" skipped="0" time="75.212" timestamp="2026-12-12T05:01:07" hostname="localhost">
+  <properties>
+    <property name="device" value="emulator-5554 - 14" />
+    <property name="flavor" value="" />
+    <property name="project" value=":app" />
+  </properties>
+  <testcase name="everything" classname="io.github.whudsontosh.ava.AppTest" time="73.238" />
+</testsuite>
