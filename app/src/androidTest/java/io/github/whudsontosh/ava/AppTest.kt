@@ -60,11 +60,12 @@ class AppTest {
         FileOutputStream(File(dir, "$name.png")).use { b.compress(Bitmap.CompressFormat.PNG, 100, it) }
     }
 
-    private fun waitTag(tag: String, ms: Long = 15_000) = rule.waitUntil(ms) { calm(); rule.onAllNodesWithTag(tag).fetchSemanticsNodes().isNotEmpty() }
+    /** Waits for a tag (keeps trying while Ava is coming back to the front: no screen to look at yet). */
+    private fun waitTag(tag: String, ms: Long = 15_000) = rule.waitUntil(ms) { calm(); try { rule.onAllNodesWithTag(tag).fetchSemanticsNodes().isNotEmpty() } catch (_: IllegalStateException) { false } }
     /** Text in Compose, or in a native view (Ava's answers are drawn by a TextView). */
     private fun waitText(t: String, ms: Long = 15_000) = rule.waitUntil(ms) {
         calm()
-        rule.onAllNodes(hasText(t, substring = true)).fetchSemanticsNodes().isNotEmpty() || UiDevice.getInstance(inst).findObject(By.textContains(t)) != null
+        (try { rule.onAllNodes(hasText(t, substring = true)).fetchSemanticsNodes().isNotEmpty() } catch (_: IllegalStateException) { false }) || UiDevice.getInstance(inst).findObject(By.textContains(t)) != null
     }
 
     /** A stroke with the pen: points in screen pixels, pressure rising and falling. */
