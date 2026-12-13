@@ -178,8 +178,8 @@ class AppTest {
         shot("14-blocked-app")
         assertTrue("the blocked app was covered", covered)
         SystemClock.sleep(1500)
-        val top = sh("dumpsys activity activities").lines().firstOrNull { it.contains("ResumedActivity") } ?: ""
-        assertTrue("and isn't on screen: $top", !top.contains(victim))
+        val resumed = sh("dumpsys activity activities").lines().firstOrNull { it.contains("ResumedActivity") } ?: ""
+        assertTrue("and isn't on screen: $resumed", !resumed.contains(victim))
         // Blocked sites don't resolve; others do.
         var blocked = false
         for (i in 0 until 20) { try { java.net.InetAddress.getByName("m.youtube.com") } catch (e: java.net.UnknownHostException) { blocked = true; break }; SystemClock.sleep(500) }
