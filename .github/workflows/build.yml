@@ -43,7 +43,7 @@ jobs:
         id: v
         shell: bash
         run: |
-          if [ "${{ github.ref_type }}" = tag ]; then NAME="${GITHUB_REF_NAME#v}"; else NAME="2.0.${{ github.run_number }}"; fi
+          if [ "${{ github.ref_type }}" = tag ]; then NAME="${GITHUB_REF_NAME#v}"; else NAME="2.1.${{ github.run_number }}"; fi
           echo "name=$NAME" >> "$GITHUB_OUTPUT"
           echo "AVA_VERSION_NAME=$NAME" >> "$GITHUB_ENV"
           echo "AVA_VERSION_CODE=$(( 100 + ${{ github.run_number }} ))" >> "$GITHUB_ENV"

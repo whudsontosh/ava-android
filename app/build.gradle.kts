@@ -18,7 +18,7 @@ android {
         minSdk = 26
         targetSdk = 35
         versionCode = (System.getenv("AVA_VERSION_CODE") ?: "1").toInt()
-        versionName = System.getenv("AVA_VERSION_NAME") ?: "2.0.0"
+        versionName = System.getenv("AVA_VERSION_NAME") ?: "2.1.0"
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
