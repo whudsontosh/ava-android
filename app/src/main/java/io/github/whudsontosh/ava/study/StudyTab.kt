@@ -64,7 +64,7 @@ import kotlinx.coroutines.withContext
 import java.time.LocalDate
 
 private val DAYS = listOf("Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat")
-private fun left(ms: Long): String { val m = (ms / 60_000 + 1).coerceAtLeast(1); return if (m >= 60) "${m / 60} h ${String.format(java.util.Locale.US, "%02d", m % 60)}" else "$m min" }
+private fun left(ms: Long): String { val m = ((ms + 59_999) / 60_000).coerceAtLeast(1); return if (m >= 60) "${m / 60} h ${String.format(java.util.Locale.US, "%02d", m % 60)}" else "$m min" }
 
 @Composable fun StudyTab(activity: MainActivity) {
     val ctx = LocalContext.current

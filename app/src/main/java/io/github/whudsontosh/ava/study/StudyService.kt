@@ -84,7 +84,7 @@ class StudyService : Service() {
         val key = "${s.id}:${ph.study}:${s.endAt}"
         if (key != shownPhase || t - notifiedAt > 30_000) {
             shownPhase = key; notifiedAt = t
-            val left = ((ph.until - t) / 60_000 + 1).coerceAtLeast(1)
+            val left = ((ph.until - t + 59_999) / 60_000).coerceAtLeast(1)
             val what = when {
                 s.endAt != null && ph.study -> "Ending early: unlocks in $left min"
                 !ph.study -> "Break: $left min, everything is open"
@@ -146,7 +146,7 @@ class StudyService : Service() {
             setPadding((32 * dp).toInt(), 0, (32 * dp).toInt(), 0)
             addView(TextView(context).apply { text = "AVA · STUDY MODE"; typeface = mono; letterSpacing = .3f; setTextColor(Color.parseColor("#5fd3e0")); setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f); gravity = Gravity.CENTER })
             addView(TextView(context).apply { text = "$name is blocked"; setTextColor(Color.parseColor("#e4fff9")); setTextSize(TypedValue.COMPLEX_UNIT_SP, 26f); gravity = Gravity.CENTER; setPadding(0, (14 * dp).toInt(), 0, (8 * dp).toInt()) })
-            val left = ((until - System.currentTimeMillis()) / 60_000 + 1).coerceAtLeast(1)
+            val left = ((until - System.currentTimeMillis() + 59_999) / 60_000).coerceAtLeast(1)
             addView(TextView(context).apply { text = "Back to work: $left min to go."; setTextColor(Color.parseColor("#8fc9c2")); setTextSize(TypedValue.COMPLEX_UNIT_SP, 16f); gravity = Gravity.CENTER })
             addView(TextView(context).apply { text = "TAP TO CLOSE"; typeface = mono; letterSpacing = .2f; setTextColor(Color.parseColor("#6fa9a2")); setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f); gravity = Gravity.CENTER; setPadding(0, (36 * dp).toInt(), 0, 0) })
             setOnClickListener { hideCover() }
