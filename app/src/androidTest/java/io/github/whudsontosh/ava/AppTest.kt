@@ -192,7 +192,9 @@ class AppTest {
         val st2 = state()
         println("STUDY $st2")
         assertTrue("the tries reached the PC: $st2", st2.contains("youtube.com") && st2.contains(label))
-        // Ending early takes the delay.
+        // Ending early takes the delay (back in Ava first: the blocked app was sent to the home screen).
+        sh("am start -n $pkg/io.github.whudsontosh.ava.MainActivity")
+        waitTag("tab-study")
         rule.onNodeWithTag("tab-study").performClick()
         rule.onNodeWithTag("study-stop").performClick()
         waitText("UNLOCKS AT", 10_000)
