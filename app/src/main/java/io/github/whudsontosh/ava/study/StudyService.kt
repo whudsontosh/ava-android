@@ -142,7 +142,7 @@ class StudyService : Service() {
         val mono = ResourcesCompat.getFont(this, R.font.mono)
         val v = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL; gravity = Gravity.CENTER
-            setBackgroundColor(Color.parseColor("#F2061113"))
+            setBackgroundColor(Color.parseColor("#FF061113"))
             setPadding((32 * dp).toInt(), 0, (32 * dp).toInt(), 0)
             addView(TextView(context).apply { text = "AVA · STUDY MODE"; typeface = mono; letterSpacing = .3f; setTextColor(Color.parseColor("#5fd3e0")); setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f); gravity = Gravity.CENTER })
             addView(TextView(context).apply { text = "$name is blocked"; setTextColor(Color.parseColor("#e4fff9")); setTextSize(TypedValue.COMPLEX_UNIT_SP, 26f); gravity = Gravity.CENTER; setPadding(0, (14 * dp).toInt(), 0, (8 * dp).toInt()) })
