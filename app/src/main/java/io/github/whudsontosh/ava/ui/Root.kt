@@ -72,7 +72,7 @@ object Ui {
     fun unpair() { AvaApp.app.prefs.unpair(); LiveService.stop(AvaApp.app); AvaApp.app.pc.reconnect(); paired.value = false }
 }
 
-val TABS = listOf("home" to "HOME", "ask" to "ASK", "pc" to "PC", "files" to "FILES", "notes" to "NOTES")
+val TABS = listOf("home" to "HOME", "ask" to "ASK", "study" to "STUDY", "pc" to "PC", "files" to "FILES", "notes" to "NOTES")
 
 @Composable fun AvaRoot(activity: MainActivity) {
     val app = AvaApp.app
@@ -173,6 +173,7 @@ val TABS = listOf("home" to "HOME", "ask" to "ASK", "pc" to "PC", "files" to "FI
                         "pc" -> PcTab()
                         "files" -> FilesTab(activity)
                         "notes" -> NotesTab(activity)
+                        "study" -> io.github.whudsontosh.ava.study.StudyTab(activity)
                     }
                 }
             }

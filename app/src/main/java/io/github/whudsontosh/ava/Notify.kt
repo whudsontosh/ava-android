@@ -94,6 +94,7 @@ class CheckWorker(ctx: Context, params: WorkerParameters) : CoroutineWorker(ctx,
     override suspend fun doWork(): Result {
         try { Notify.catchUp(applicationContext) } catch (_: Exception) {}
         try { AvaApp.app.notes.syncNow() } catch (_: Exception) {}
+        try { io.github.whudsontosh.ava.study.Study.refresh(applicationContext) } catch (_: Exception) {}
         return Result.success()
     }
 }

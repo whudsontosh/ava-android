@@ -8,6 +8,9 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.getUnclippedBoundsInRoot
 import androidx.compose.ui.test.hasTestTag
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithTag
 import androidx.compose.ui.test.onNodeWithTag
@@ -57,11 +60,12 @@ class AppTest {
         FileOutputStream(File(dir, "$name.png")).use { b.compress(Bitmap.CompressFormat.PNG, 100, it) }
     }
 
-    private fun waitTag(tag: String, ms: Long = 15_000) = rule.waitUntil(ms) { calm(); rule.onAllNodesWithTag(tag).fetchSemanticsNodes().isNotEmpty() }
+    /** Waits for a tag (keeps trying while Ava is coming back to the front: no screen to look at yet). */
+    private fun waitTag(tag: String, ms: Long = 15_000) = rule.waitUntil(ms) { calm(); try { rule.onAllNodesWithTag(tag).fetchSemanticsNodes().isNotEmpty() } catch (_: IllegalStateException) { false } }
     /** Text in Compose, or in a native view (Ava's answers are drawn by a TextView). */
     private fun waitText(t: String, ms: Long = 15_000) = rule.waitUntil(ms) {
         calm()
-        rule.onAllNodes(hasText(t, substring = true)).fetchSemanticsNodes().isNotEmpty() || UiDevice.getInstance(inst).findObject(By.textContains(t)) != null
+        (try { rule.onAllNodes(hasText(t, substring = true)).fetchSemanticsNodes().isNotEmpty() } catch (_: IllegalStateException) { false }) || UiDevice.getInstance(inst).findObject(By.textContains(t)) != null
     }
 
     /** A stroke with the pen: points in screen pixels, pressure rising and falling. */
@@ -85,6 +89,10 @@ class AppTest {
     private fun state(): String = OkHttpClient().newCall(Request.Builder().url("$host/test/state").build()).execute().use { it.body!!.string() }
 
     @Test fun everything() {
+        try { steps() } catch (e: Throwable) { try { shot("99-failure") } catch (_: Throwable) {}; throw e }
+    }
+
+    private fun steps() {
         // Pair
         SystemClock.sleep(3000); calm()
         waitTag("pair-link")
@@ -148,5 +156,59 @@ class AppTest {
         rule.onNodeWithTag("back").performClick()
         waitTag("note-card"); SystemClock.sleep(1200)
         shot("11-library")
+
+        // ---- Study mode ----
+        val pkg = inst.targetContext.packageName
+        for (c in listOf("appops set $pkg GET_USAGE_STATS allow", "appops set $pkg SYSTEM_ALERT_WINDOW allow", "appops set $pkg ACTIVATE_VPN allow", "cmd notification allow_dnd $pkg")) sh(c)
+        rule.onNodeWithTag("tab-study").performClick()
+        waitTag("study-25"); shot("12-study")
+        // Block Contacts on this device, picked from the app list.
+        val victim = listOf("com.android.contacts", "com.google.android.contacts", "com.android.calendar", "com.android.camera2").first { sh("pm list packages $it").contains("package:$it\n") || sh("pm list packages $it").trim() == "package:$it" }
+        val label = if (victim.contains("contacts")) "Contacts" else if (victim.contains("calendar")) "Calendar" else "Camera"
+        rule.onNodeWithTag("study-add-app").performClick()
+        waitTag("pick-done")
+        rule.onAllNodes(hasSetTextAction() and hasAnyAncestor(isDialog()))[0].performTextInput(label)
+        waitTag("pick-$victim"); rule.onNodeWithTag("pick-$victim").performClick()
+        rule.onNodeWithTag("pick-done").performClick()
+        rule.waitUntil(10_000) { state().contains(victim) }
+        // Start a session.
+        rule.onNodeWithTag("study-25").performClick()
+        waitTag("study-left", 15_000)
+        SystemClock.sleep(3000)
+        shot("13-study-on")
+        // A blocked app is covered and sent home.
+        io.github.whudsontosh.ava.study.StudyService.coverShown = null
+        sh("monkey -p $victim -c android.intent.category.LAUNCHER 1")
+        val covered = (0 until 60).any { SystemClock.sleep(100); io.github.whudsontosh.ava.study.StudyService.coverShown != null }
+        if (covered) { SystemClock.sleep(300); inst.uiAutomation.takeScreenshot()?.let { b -> FileOutputStream(File(File(inst.targetContext.getExternalFilesDir(null), "shots"), "14-blocked-app.png")).use { b.compress(Bitmap.CompressFormat.PNG, 100, it) } } }
+        assertTrue("the blocked app was covered", covered)
+        SystemClock.sleep(1500)
+        val resumed = sh("dumpsys activity activities").lines().firstOrNull { it.contains("ResumedActivity") } ?: ""
+        assertTrue("and isn't on screen: $resumed", !resumed.contains(victim))
+        // Blocked sites don't resolve; others do.
+        var blocked = false
+        for (i in 0 until 20) { try { java.net.InetAddress.getByName("m.youtube.com") } catch (e: java.net.UnknownHostException) { blocked = true; break }; SystemClock.sleep(500) }
+        assertTrue("youtube is blocked by name", blocked)
+        assertTrue("other sites still work", java.net.InetAddress.getByName("example.com").hostAddress?.isNotEmpty() == true)
+        val st2 = state()
+        println("STUDY $st2")
+        assertTrue("the tries reached the PC: $st2", st2.contains("youtube.com") && st2.contains(label))
+        // Ending early takes the delay (back in Ava first: the blocked app was sent to the home screen).
+        // Android holds back app switches for a few seconds after going home: try again until Ava is in front.
+        for (i in 0 until 8) {
+            sh("am start -n $pkg/io.github.whudsontosh.ava.MainActivity")
+            SystemClock.sleep(2000)
+            if (try { rule.onAllNodesWithTag("tab-study").fetchSemanticsNodes().isNotEmpty() } catch (_: IllegalStateException) { false }) break
+        }
+        waitTag("tab-study")
+        rule.onNodeWithTag("tab-study").performClick()
+        rule.onNodeWithTag("study-stop").performClick()
+        waitText("UNLOCKS AT", 10_000)
+        shot("15-study-ending")
+    }
+
+    private fun sh(cmd: String): String {
+        val pfd = inst.uiAutomation.executeShellCommand(cmd)
+        return android.os.ParcelFileDescriptor.AutoCloseInputStream(pfd).use { it.readBytes().toString(Charsets.UTF_8) }
     }
 }

@@ -29,6 +29,21 @@ Made for a tablet with a pen (such as a Samsung with an S Pen):
 - **AVA** checks a page: fix mistakes (numbered pins beside the lines), fill gaps, tidy into text, quiz, diagrams,
   or anything you type or say. Ava sees the page with line numbers in the margin. This part needs your PC on.
 
+## Study mode
+
+The **Study** tab (or Ava on your PC) starts a session that shuts out the apps and sites you block, on every device
+with Ava. On Android:
+
+- **Apps** you pick are sent back to the home screen with a cover saying why (needs *Usage access* and *Show over
+  other apps*, turned on once from the tab).
+- **Sites** on the shared blocklist, and their subdomains, get "no such site" from a small DNS filter in Android's
+  VPN slot (nothing leaves the device through it except name lookups, which go on to your network's DNS server).
+  It can't run alongside another VPN, and a browser set to its own secure-DNS provider can get around it.
+- **Do Not Disturb** goes on while you study (and back as it was after), if you allow it.
+- Pomodoro breaks open everything; ending early takes the delay set on the PC. Calls, alarms and Ava stay open.
+- The device keeps the session's end time, so it stays locked offline, and it starts scheduled sessions itself if
+  the PC can't be reached.
+
 ## Notifications
 
 Ava can't use Google's push service for an app anyone can install, so the app collects its own: at once while it's
@@ -39,8 +54,8 @@ all the time; it keeps a quiet notification showing while it's on.
 
 GitHub Actions (`.github/workflows/build.yml`) builds the APK on every push and runs the whole-app test
 (`app/src/androidTest`) on a tablet emulator against a stand-in PC (`ci/mock-pc.js`) with a real Ava Vault behind
-it: pairing, every tab, writing with a simulated S Pen (pressure and the side button), and Ava's marks, typed text,
-quiz and diagram. Screenshots go to the `ci-shots` branch. A `v*` tag, or a manual run with **Publish**, publishes a
+it: pairing, every tab, writing with a simulated S Pen (pressure and the side button), Ava's marks, typed text, quiz
+and diagram, and study mode (a blocked app covered and sent home, a blocked site not resolving). Screenshots go to the `ci-shots` branch. A `v*` tag, or a manual run with **Publish**, publishes a
 release.
 
 To build locally: JDK 17, the Android SDK (platform 35) and Gradle 8.14, then `gradle :app:assembleRelease`.
