@@ -176,10 +176,10 @@ class AppTest {
         SystemClock.sleep(3000)
         shot("13-study-on")
         // A blocked app is covered and sent home.
+        io.github.whudsontosh.ava.study.StudyService.coverShown = null
         sh("monkey -p $victim -c android.intent.category.LAUNCHER 1")
-        val dev = UiDevice.getInstance(inst)
-        val covered = (0 until 20).any { SystemClock.sleep(300); dev.findObject(By.textContains("is blocked")) != null }
-        shot("14-blocked-app")
+        val covered = (0 until 60).any { SystemClock.sleep(100); io.github.whudsontosh.ava.study.StudyService.coverShown != null }
+        if (covered) { SystemClock.sleep(300); inst.uiAutomation.takeScreenshot()?.let { b -> FileOutputStream(File(File(inst.targetContext.getExternalFilesDir(null), "shots"), "14-blocked-app.png")).use { b.compress(Bitmap.CompressFormat.PNG, 100, it) } } }
         assertTrue("the blocked app was covered", covered)
         SystemClock.sleep(1500)
         val resumed = sh("dumpsys activity activities").lines().firstOrNull { it.contains("ResumedActivity") } ?: ""

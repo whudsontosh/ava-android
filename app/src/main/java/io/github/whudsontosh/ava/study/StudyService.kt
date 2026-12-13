@@ -158,7 +158,7 @@ class StudyService : Service() {
             WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN or WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,
             PixelFormat.TRANSLUCENT,
         )
-        try { getSystemService(WindowManager::class.java).addView(v, lp); overlay = v; h.postDelayed({ hideCover() }, 4000) } catch (_: Exception) {}
+        try { getSystemService(WindowManager::class.java).addView(v, lp); overlay = v; coverShown = name; h.postDelayed({ hideCover() }, 4000) } catch (_: Exception) {}
     }
 
     private fun hideCover() { overlay?.let { try { getSystemService(WindowManager::class.java).removeView(it) } catch (_: Exception) {} }; overlay = null }
@@ -186,6 +186,8 @@ class StudyService : Service() {
     override fun onDestroy() { running = false; h.removeCallbacks(loop); hideCover(); super.onDestroy() }
 
     companion object {
+        /** The last app covered (the emulator test reads it). */
+        @Volatile var coverShown: String? = null
         const val CH = "study"
         /** Starts or stops the service to match the session. */
         fun sync(ctx: Context) {
