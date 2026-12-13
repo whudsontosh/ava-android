@@ -194,7 +194,12 @@ class AppTest {
         println("STUDY $st2")
         assertTrue("the tries reached the PC: $st2", st2.contains("youtube.com") && st2.contains(label))
         // Ending early takes the delay (back in Ava first: the blocked app was sent to the home screen).
-        sh("am start -n $pkg/io.github.whudsontosh.ava.MainActivity")
+        // Android holds back app switches for a few seconds after going home: try again until Ava is in front.
+        for (i in 0 until 8) {
+            sh("am start -n $pkg/io.github.whudsontosh.ava.MainActivity")
+            SystemClock.sleep(2000)
+            if (try { rule.onAllNodesWithTag("tab-study").fetchSemanticsNodes().isNotEmpty() } catch (_: IllegalStateException) { false }) break
+        }
         waitTag("tab-study")
         rule.onNodeWithTag("tab-study").performClick()
         rule.onNodeWithTag("study-stop").performClick()
