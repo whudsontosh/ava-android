@@ -77,6 +77,15 @@ const body = (req) => new Promise((resolve) => { const c = []; req.on('data', (x
 const json = (res, code, b) => { res.writeHead(code, { 'Content-Type': 'application/json' }); res.end(JSON.stringify(b)); };
 const stats = { asks: [], uploads: 0 };
 
+// ---- study mode (the same shape as src/main/study.ts studyState) --------------------------------------------------------
+const study = { session: null, settings: { sites: ['youtube.com', 'instagram.com'], apps: ['steam.exe'], android: [], delayMin: 5, pomodoro: { on: false, work: 50, brk: 10 }, schedule: [{ id: 's1', days: [1, 2, 3, 4], start: '19:00', end: '21:00', on: true }], mute: true }, attempts: [] };
+const studyState = () => {
+  const now = Date.now(); const s = study.session && now < Math.min(study.session.end, study.session.endAt || Infinity) ? study.session : null;
+  const week = [6, 5, 4, 3, 2, 1, 0].map((i) => ({ day: ymd(-i), minutes: [40, 95, 0, 120, 60, 30, 20][6 - i], attempts: i === 0 ? study.attempts.length : 1 }));
+  return { now, active: !!s, locked: !!s, phase: s ? 'study' : null, phaseEnds: s ? s.end : null, session: s, settings: study.settings, stats: { today: week[6], week, recent: study.attempts.slice(-20).reverse() }, nextScheduled: null, skipped: [] };
+};
+const studyChanged = () => { const st = studyState(); send('study', st); return st; };
+
 http.createServer(async (req, res) => {
   const url = new URL(req.url, 'http://x');
   const p = url.pathname, m = req.method;
@@ -84,7 +93,7 @@ http.createServer(async (req, res) => {
   if (p === '/test/state') {
     const idx = await vault('GET', '/notes');
     const full = await Promise.all((idx.body.notes || []).map((x) => vault('GET', '/notes/get', undefined, { id: x.id })));
-    return json(res, 200, { asks: stats.asks, notes: full.map((r) => ({ id: r.body.id, title: r.body.title, urev: r.body.urev, arev: r.body.arev, strokes: (r.body.pages || []).reduce((a, pg) => a + pg.strokes.length, 0), pressures: [...new Set((r.body.pages || []).flatMap((pg) => pg.strokes.flatMap((s) => s.pts.filter((_, i) => i % 3 === 2))))].length, marks: (r.body.ava?.marks || []).length, keys: r.body.pages?.[0]?.strokes?.[0] ? Object.keys(r.body.pages[0].strokes[0]) : [] })) });
+    return json(res, 200, { study: { android: study.settings.android, attempts: study.attempts.map((x) => x.what), endAt: study.session?.endAt ?? null }, asks: stats.asks, notes: full.map((r) => ({ id: r.body.id, title: r.body.title, urev: r.body.urev, arev: r.body.arev, strokes: (r.body.pages || []).reduce((a, pg) => a + pg.strokes.length, 0), pressures: [...new Set((r.body.pages || []).flatMap((pg) => pg.strokes.flatMap((s) => s.pts.filter((_, i) => i % 3 === 2))))].length, marks: (r.body.ava?.marks || []).length, keys: r.body.pages?.[0]?.strokes?.[0] ? Object.keys(r.body.pages[0].strokes[0]) : [] })) });
   }
   if (p === '/ui/visual.html' || p.startsWith('/ui/') || p.startsWith('/dist/') || p.startsWith('/node_modules/')) {
     // A plain stand-in for the PC's visuals page.
@@ -98,6 +107,12 @@ http.createServer(async (req, res) => {
       clients.add(res); req.on('close', () => clients.delete(res)); return;
     case 'GET /api/me': return json(res, 200, { pc: 'TEST-PC', version: '1.8.0' });
     case 'GET /api/home': return json(res, 200, home());
+    case 'GET /api/study': return json(res, 200, studyState());
+    case 'POST /api/study/start': { const b = await body(req); const now = Date.now(); study.session = { id: `s${now}`, start: now, end: now + (b.minutes || 50) * 60_000, source: 'button', pomodoro: null }; return json(res, 200, studyChanged()); }
+    case 'POST /api/study/stop': { if (study.session) study.session.endAt = Date.now() + study.settings.delayMin * 60_000; return json(res, 200, studyChanged()); }
+    case 'POST /api/study/cancel-stop': { if (study.session) delete study.session.endAt; return json(res, 200, studyChanged()); }
+    case 'POST /api/study/settings': { const b = await body(req); study.settings = { ...study.settings, ...b }; return json(res, 200, studyChanged()); }
+    case 'POST /api/study/attempt': { const b = await body(req); study.attempts.push({ at: Date.now(), what: b.what, device: 'tablet' }); log('study attempt', b.what); studyChanged(); return json(res, 200, { ok: true }); }
     case 'GET /api/notifications': return json(res, 200, { items: [], seq: 1 });
     case 'GET /api/projects': return json(res, 200, { projects: [{ id: 'p1', name: 'Kitchen reno', threads: [{ id: 't1', title: 'Cabinets', turns: 3 }] }] });
     case 'POST /api/ask': {

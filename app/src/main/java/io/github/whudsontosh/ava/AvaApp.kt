@@ -31,6 +31,7 @@ class AvaApp : Application() {
         notes = NotesRepo(this, prefs, pc)
         val nm = getSystemService(NotificationManager::class.java)
         nm.createNotificationChannel(NotificationChannel(Notify.CH_AVA, "From Ava", NotificationManager.IMPORTANCE_HIGH).apply { description = "Reminders, heads-ups, answers and questions from Ava" })
+        nm.createNotificationChannel(NotificationChannel(io.github.whudsontosh.ava.study.StudyService.CH, "Study mode", NotificationManager.IMPORTANCE_LOW).apply { description = "Time left while study mode is on" })
         nm.createNotificationChannel(NotificationChannel(Notify.CH_LIVE, "Staying connected", NotificationManager.IMPORTANCE_MIN).apply { description = "Shown while the app keeps its connection to your PC open" })
 
         // Notifications: live over the event stream, shown when the app isn't on screen.
@@ -40,7 +41,10 @@ class AvaApp : Application() {
             override fun onStop(owner: LifecycleOwner) { visible = false; pc.release(); notes.onBackground() }
         })
         // Missed notices while the stream was down.
-        scope.launch { pc.connected.collect { up -> if (up) try { Notify.catchUp(this@AvaApp) } catch (_: Exception) {} } }
+        scope.launch { pc.connected.collect { up -> if (up) { try { Notify.catchUp(this@AvaApp) } catch (_: Exception) {}; io.github.whudsontosh.ava.study.Study.refresh(this@AvaApp) } } }
+        // Study mode: the PC's session, kept here so it holds offline.
+        io.github.whudsontosh.ava.study.Study.init(this)
+        scope.launch { pc.events.collect { e -> if (e.type == "study") io.github.whudsontosh.ava.study.Study.fromPc(this@AvaApp, e.data) } }
         io.github.whudsontosh.ava.ui.Chat.start(scope)
         Notify.schedule(this)
         if (prefs.stayConnected && prefs.paired) LiveService.start(this)
