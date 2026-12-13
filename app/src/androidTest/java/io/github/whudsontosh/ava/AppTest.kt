@@ -88,6 +88,10 @@ class AppTest {
     private fun state(): String = OkHttpClient().newCall(Request.Builder().url("$host/test/state").build()).execute().use { it.body!!.string() }
 
     @Test fun everything() {
+        try { steps() } catch (e: Throwable) { try { shot("99-failure") } catch (_: Throwable) {}; throw e }
+    }
+
+    private fun steps() {
         // Pair
         SystemClock.sleep(3000); calm()
         waitTag("pair-link")
