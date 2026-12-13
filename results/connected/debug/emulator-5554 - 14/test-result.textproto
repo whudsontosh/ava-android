@@ -1,0 +1,82 @@
+# proto-message: google.testing.platform.proto.api.core.TestSuiteResult
+# 2026-12-13T03:37:53.593313426Z:
+test_suite_meta_data {
+  scheduled_test_case_count: 1
+  device {
+    id: "emulator-5554"
+    friendly_name: "primary"
+  }
+}
+test_status: FAILED
+test_result {
+  test_case {
+    test_class: "AppTest"
+    test_package: "io.github.whudsontosh.ava"
+    test_method: "everything"
+    start_time {
+      seconds: 1797132977
+      nanos: 805000000
+    }
+    end_time {
+      seconds: 1797133071
+      nanos: 532000000
+    }
+    device {
+      id: "emulator-5554"
+      friendly_name: "primary"
+    }
+  }
+  test_status: FAILED
+  error {
+    error_message: "java.lang.AssertionError: the tries reached the PC: {\"study\":{\"android\":[{\"pkg\":\"com.google.android.contacts\",\"label\":\"Contacts\"}],\"attempts\":[\"Contacts\",\"Contacts\"],\"endAt\":null},\"asks\":[{\"mode\":\"fix\",\"page\":1,\"pages\":[{\"page\":1,\"bytes\":65358,\"jpeg\":true}]}],\"notes\":[{\"id\":\"nmnsiq9lf6a\",\"title\":\"Notes Dec 13\",\"urev\":2,\"arev\":1,\"strokes\":10,\"pressures\":29,\"marks\":2,\"keys\":[\"t\",\"c\",\"w\",\"pts\"]}]}\nat org.junit.Assert.fail(Assert.java:89)\nat org.junit.Assert.assertTrue(Assert.java:42)\nat io.github.whudsontosh.ava.AppTest.steps(AppTest.kt:195)\nat io.github.whudsontosh.ava.AppTest.everything(AppTest.kt:92)\n"
+    error_type: "java.lang.AssertionError"
+    stack_trace: "java.lang.AssertionError: the tries reached the PC: {\"study\":{\"android\":[{\"pkg\":\"com.google.android.contacts\",\"label\":\"Contacts\"}],\"attempts\":[\"Contacts\",\"Contacts\"],\"endAt\":null},\"asks\":[{\"mode\":\"fix\",\"page\":1,\"pages\":[{\"page\":1,\"bytes\":65358,\"jpeg\":true}]}],\"notes\":[{\"id\":\"nmnsiq9lf6a\",\"title\":\"Notes Dec 13\",\"urev\":2,\"arev\":1,\"strokes\":10,\"pressures\":29,\"marks\":2,\"keys\":[\"t\",\"c\",\"w\",\"pts\"]}]}\nat org.junit.Assert.fail(Assert.java:89)\nat org.junit.Assert.assertTrue(Assert.java:42)\nat io.github.whudsontosh.ava.AppTest.steps(AppTest.kt:195)\nat io.github.whudsontosh.ava.AppTest.everything(AppTest.kt:92)\n"
+  }
+  output_artifact {
+    label {
+      label: "logcat"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/ava-android/ava-android/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/logcat-io.github.whudsontosh.ava.AppTest-everything.txt"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/ava-android/ava-android/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/device-info.pb"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.meminfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/ava-android/ava-android/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/meminfo"
+    }
+  }
+  output_artifact {
+    label {
+      label: "device-info.cpuinfo"
+      namespace: "android"
+    }
+    source_path {
+      path: "/home/runner/work/ava-android/ava-android/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/cpuinfo"
+    }
+  }
+}
+output_artifact {
+  label {
+    label: "test-results.log"
+    namespace: "com.google.testing.platform.runtime.android.driver.AndroidInstrumentationDriver"
+  }
+  source_path {
+    path: "/home/runner/work/ava-android/ava-android/app/build/outputs/androidTest-results/connected/debug/emulator-5554 - 14/testlog/test-results.log"
+  }
+  type: TEST_DATA
+  mime_type: "text/plain"
+}

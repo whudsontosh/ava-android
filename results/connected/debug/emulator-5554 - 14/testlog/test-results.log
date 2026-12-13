@@ -1,0 +1,48 @@
+INSTRUMENTATION_STATUS: class=io.github.whudsontosh.ava.AppTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stream=
+io.github.whudsontosh.ava.AppTest:
+INSTRUMENTATION_STATUS: test=everything
+INSTRUMENTATION_STATUS_CODE: 1
+s_glBindAttribLocation: bind attrib 0 name position
+s_glBindAttribLocation: bind attrib 1 name color
+s_glBindAttribLocation: bind attrib 2 name localCoord
+INSTRUMENTATION_STATUS: class=io.github.whudsontosh.ava.AppTest
+INSTRUMENTATION_STATUS: current=1
+INSTRUMENTATION_STATUS: id=AndroidJUnitRunner
+INSTRUMENTATION_STATUS: numtests=1
+INSTRUMENTATION_STATUS: stack=java.lang.AssertionError: the tries reached the PC: {"study":{"android":[{"pkg":"com.google.android.contacts","label":"Contacts"}],"attempts":["Contacts","Contacts"],"endAt":null},"asks":[{"mode":"fix","page":1,"pages":[{"page":1,"bytes":65358,"jpeg":true}]}],"notes":[{"id":"nmnsiq9lf6a","title":"Notes Dec 13","urev":2,"arev":1,"strokes":10,"pressures":29,"marks":2,"keys":["t","c","w","pts"]}]}
+at org.junit.Assert.fail(Assert.java:89)
+at org.junit.Assert.assertTrue(Assert.java:42)
+at io.github.whudsontosh.ava.AppTest.steps(AppTest.kt:195)
+at io.github.whudsontosh.ava.AppTest.everything(AppTest.kt:92)
+
+INSTRUMENTATION_STATUS: stream=
+Error in everything(io.github.whudsontosh.ava.AppTest):
+java.lang.AssertionError: the tries reached the PC: {"study":{"android":[{"pkg":"com.google.android.contacts","label":"Contacts"}],"attempts":["Contacts","Contacts"],"endAt":null},"asks":[{"mode":"fix","page":1,"pages":[{"page":1,"bytes":65358,"jpeg":true}]}],"notes":[{"id":"nmnsiq9lf6a","title":"Notes Dec 13","urev":2,"arev":1,"strokes":10,"pressures":29,"marks":2,"keys":["t","c","w","pts"]}]}
+at org.junit.Assert.fail(Assert.java:89)
+at org.junit.Assert.assertTrue(Assert.java:42)
+at io.github.whudsontosh.ava.AppTest.steps(AppTest.kt:195)
+at io.github.whudsontosh.ava.AppTest.everything(AppTest.kt:92)
+
+INSTRUMENTATION_STATUS: test=everything
+INSTRUMENTATION_STATUS_CODE: -2
+INSTRUMENTATION_RESULT: stream=
+
+Time: 93.744
+There was 1 failure:
+1) everything(io.github.whudsontosh.ava.AppTest)
+java.lang.AssertionError: the tries reached the PC: {"study":{"android":[{"pkg":"com.google.android.contacts","label":"Contacts"}],"attempts":["Contacts","Contacts"],"endAt":null},"asks":[{"mode":"fix","page":1,"pages":[{"page":1,"bytes":65358,"jpeg":true}]}],"notes":[{"id":"nmnsiq9lf6a","title":"Notes Dec 13","urev":2,"arev":1,"strokes":10,"pressures":29,"marks":2,"keys":["t","c","w","pts"]}]}
+at org.junit.Assert.fail(Assert.java:89)
+at org.junit.Assert.assertTrue(Assert.java:42)
+at io.github.whudsontosh.ava.AppTest.steps(AppTest.kt:195)
+at io.github.whudsontosh.ava.AppTest.everything(AppTest.kt:92)
+
+FAILURES!!!
+Tests run: 1,  Failures: 1
+
+
+INSTRUMENTATION_CODE: -1
+

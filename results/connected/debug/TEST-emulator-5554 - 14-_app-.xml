@@ -1,0 +1,16 @@
+<?xml version='1.0' encoding='UTF-8' ?>
+<testsuite name="io.github.whudsontosh.ava.AppTest" tests="1" failures="1" errors="0" skipped="0" time="95.638" timestamp="2026-12-13T03:37:53" hostname="localhost">
+  <properties>
+    <property name="device" value="emulator-5554 - 14" />
+    <property name="flavor" value="" />
+    <property name="project" value=":app" />
+  </properties>
+  <testcase name="everything" classname="io.github.whudsontosh.ava.AppTest" time="93.622">
+    <failure>java.lang.AssertionError: the tries reached the PC: {"study":{"android":[{"pkg":"com.google.android.contacts","label":"Contacts"}],"attempts":["Contacts","Contacts"],"endAt":null},"asks":[{"mode":"fix","page":1,"pages":[{"page":1,"bytes":65358,"jpeg":true}]}],"notes":[{"id":"nmnsiq9lf6a","title":"Notes Dec 13","urev":2,"arev":1,"strokes":10,"pressures":29,"marks":2,"keys":["t","c","w","pts"]}]}
+at org.junit.Assert.fail(Assert.java:89)
+at org.junit.Assert.assertTrue(Assert.java:42)
+at io.github.whudsontosh.ava.AppTest.steps(AppTest.kt:195)
+at io.github.whudsontosh.ava.AppTest.everything(AppTest.kt:92)
+</failure>
+  </testcase>
+</testsuite>
